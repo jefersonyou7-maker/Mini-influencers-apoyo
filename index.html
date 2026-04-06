@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Support - Sistema de Fila Pro</title>
+    <style>
+        :root { --tt-pink: #FE2C55; --tt-cyan: #25F4EE; --gold: #FFD700; }
+        body { font-family: 'Segoe UI', sans-serif; background: #050505; color: white; text-align: center; padding: 20px; }
+        .card { max-width: 420px; margin: auto; background: #121212; border: 2px solid #222; border-radius: 25px; padding: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.8); }
+        
+        .featured { background: #1a1a1a; padding: 20px; border-radius: 20px; border-bottom: 5px solid var(--tt-pink); margin-bottom: 20px; transition: 0.5s; }
+        .admin-active { border-bottom: 5px solid var(--gold); box-shadow: 0 0 15px var(--gold); }
+        
+        .username { font-size: 1.8rem; font-weight: bold; color: var(--tt-cyan); display: block; margin: 10px 0; }
+        .admin-label { color: var(--gold); font-size: 0.8rem; font-weight: bold; display: none; }
+
+        .btn-main { background: var(--tt-pink); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1.1rem; transition: 0.3s; }
+        .btn-main:active { transform: scale(0.95); }
+        
+        input { width: 85%; padding: 12px; margin-top: 20px; border-radius: 10px; border: 1px solid #444; background: #000; color: white; text-align: center; }
+        .btn-send { background: white; color: black; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; width: 100%; }
+        .btn-send:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+        .status-msg { font-size: 0.85rem; margin-top: 10px; color: #ff4d4d; font-weight: bold; }
+        .timer { color: #888; font-size: 0.9rem; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="featured" id="box">
+            <span id="adminText" class="admin-label">⭐ CUENTA ESPECIAL ⭐</span>
+            <small id="topText">APOYA AL USUARIO ACTUAL:</small>
+            <span class="username" id="targetUser">@Cargando...</span>
+            <button class="btn-main" id="mainBtn" onclick="validarApoyo()">1. CLIC PARA APOYAR</button>
+        </div>
+
+        <div class="timer">Rotación en: <span id="seconds" style="color:var(--tt-cyan)">60</span>s</div>
+
+        <div style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+            <p id="msg" class="status-msg">Para subir tu cuenta, primero apoya al usuario de arriba.</p>
+            <input type="text" id="userIn" placeholder="@TuUsuario" disabled>
+            <button id="sendBtn" class="btn-send" onclick="enviarAFila()" disabled>ENTRAR A LA FILA</button>
+        </div>
+    </div>
+
+    <script>
+        let usuariosEnFila = ["@tiktok_pro", "@comunidad_hnd", "@apoyo_total"];
+        let adminUser = "@josue_lrj";
+        let ciclosContados = 0;
+        let apoyoRealizado = false;
+        let segundos = 60;
+
+        function sortear() {
+            ciclosContados++;
+            const display = document.getElementById('targetUser');
+            const box = document.getElementById('box');
+            const adminLabel = document.getElementById('adminText');
+            
+            // Cada 5 ciclos (5 minutos), ponemos tu cuenta fija
+            if (ciclosContados % 5 === 0) {
+                display.innerText = adminUser;
+                display.style.color = "#FFD700"; // Color dorado para resaltar
+                box.classList.add('admin-active');
+                adminLabel.style.display = "block";
+                document.getElementById('topText').innerText = "CUENTA DEL ADMINISTRADOR:";
+            } else {
+                // Sorteo aleatorio normal
+                const index = Math.floor(Math.random() * usuariosEnFila.length);
+                display.innerText = usuariosEnFila[index];
+                display.style.color = "#25F4EE";
+                box.classList.remove('admin-active');
+                adminLabel.style.display = "none";
+                document.getElementById('topText').innerText = "APOYA AL USUARIO ACTUAL:";
+            }
+
+            apoyoRealizado = false;
+            bloquearFormulario();
+        }
+
+        function validarApoyo() {
+            const user = document.getElementById('targetUser').innerText.replace('@', '');
+            window.open(`https://www.tiktok.com/@${user}`, '_blank');
+            
+            apoyoRealizado = true;
+            document.getElementById('userIn').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('msg').innerText = "✅ ¡Acceso concedido! Pon tu usuario.";
+            document.getElementById('msg').style.color = "#25F4EE";
+        }
+
+        function bloquearFormulario() {
+            document.getElementById('userIn').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('msg').innerText = "Para subir tu cuenta, primero apoya al usuario de arriba.";
+            document.getElementById('msg').style.color = "#FE2C55";
+        }
+
+        function enviarAFila() {
+            const nombre = document.getElementById('userIn').value.trim();
+            if(nombre.startsWith("@") && nombre.length > 3) {
+                usuariosEnFila.push(nombre);
+                alert("¡Te has unido a la fila! Aparecerás en un sorteo pronto.");
+                document.getElementById('userIn').value = "";
+                bloquearFormulario();
+            } else {
+                alert("Escribe tu usuario correctamente empezando con @");
+            }
+        }
+
+        // Reloj
+        setInterval(() => {
+            segundos--;
+            document.getElementById('seconds').innerText = segundos;
+            if(segundos <= 0) {
+                segundos = 60;
+                sortear();
+            }
+        }, 1000);
+
+        sortear();
+    </script>
+</body>
+</html>
